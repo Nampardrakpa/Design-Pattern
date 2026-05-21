@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Tasks</title>
+    <style>
+        body { font-family: Arial; margin: 40px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .filter-bar { margin-bottom: 20px; }
+        button { padding: 5px 10px; margin: 2px; cursor: pointer; }
+        .delete-btn { background-color: #dc3545; color: white; border: none; border-radius: 3px; }
+        .state-btn { background-color: #ffc107; border: none; }
+        a { text-decoration: none; display: inline-block; margin-top: 20px; color: #007bff; }
+    </style>
+</head>
+<body>
+    <h2>📌 Task List</h2>
+
+    <!-- Filter form -->
+    <div class="filter-bar">
+        <form action="/tasks" method="get">
+            <label>Filter by:</label>
+            <select name="filterBy">
+                <option value="">None</option>
+                <option value="priority">Priority</option>
+                <option value="state">State</option>
+            </select>
+            <input type="text" name="filterValue" placeholder="e.g., HIGH or Completed" />
+            <button type="submit">Apply Filter</button>
+        </form>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Due Date</th>
+                <th>Priority</th>
+                <th>State</th>
+                <th>Progress</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:if="${tasks.empty}">
+                <td colspan="7">No tasks found.</td>
+            </tr>
+            <tr th:each="task : ${tasks}">
+                <td th:text="${task.title}"></td>
+                <td th:text="${task.description}"></td>
+                <td th:text="${task.dueDate}"></td>
+                <td th:text="${task.priority}"></td>
+                <td th:text="${task.state.status}"></td>
+                <td th:text="${task.progress} + '%'"></td>
+                <td>
+                    <form action="/next-state" th:action="@{/next-state/{id}(id=${task.id})}" method="post" style="display:inline;">
+                        <button type="submit" class="state-btn">Next State</button>
+                    </form>
+                    <form action="/delete" th:action="@{/delete/{id}(id=${task.id})}" method="post" style="display:inline;">
+                        <button type="submit" class="delete-btn">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="/">← Home</a>
+    <a href="/new-task" style="margin-left:20px;">+ New Task</a>
+</body>
+</html>
